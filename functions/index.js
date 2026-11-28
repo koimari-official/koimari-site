@@ -1617,7 +1617,7 @@ const LIFF_CHANNEL_ID = "2011059940";
 // 要注意のお客様のネット予約を止める（2026-10-08オーナー指示）。管理画面の切り替え（koimariOps/blockDeclinedCustomers）がONのときだけ、
 // 「ご予約をお断りする」に登録したお客様（電話・LINE・メールのどれかが一致）なら ok:false を返す。お客様の情報は一切返さない。
 exports.reservationGate = onRequest(
-  { region: "asia-northeast1", cors: ["https://koimari-official.github.io"] },
+  { region: "asia-northeast1", cors: ["https://koimari-official.github.io", "https://koimari-cake.com", "https://www.koimari-cake.com"] },
   async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({}); return; }
     try {
@@ -1636,7 +1636,7 @@ exports.reservationGate = onRequest(
 );
 
 exports.lookupMyContact = onRequest(
-  { region: "asia-northeast1", cors: ["https://koimari-official.github.io"] },
+  { region: "asia-northeast1", cors: ["https://koimari-official.github.io", "https://koimari-cake.com", "https://www.koimari-cake.com"] },
   async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({}); return; }
     const token = String((req.body && req.body.accessToken) || "");
