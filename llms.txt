@@ -6,12 +6,19 @@
 - 電話：070-9158-0641
 - ご予約：LINE公式アカウントまたはお電話。営業日・営業時間は下の「営業日カレンダー」を参照
 - お値段は載せていません。店頭・お電話・LINEでご確認ください
+- 最寄り駅：京阪「野江駅」徒歩6〜7分。関目成育駅・関目駅・JR野江駅・蒲生四丁目駅からも。ライフ関目店・コーナン関目店と同じ交差点
+- お支払い：現金・クレジットカード（VISA/Master/JCB/AMEX）・PayPay・楽天ペイ・Alipay
+- 得意なこと：誕生日ケーキ（バースデーケーキ・お名前入りメッセージプレート1枚無料）、クリスマスケーキ、焼き菓子のギフト・手土産・贈答品（のし・領収書対応）、オーダーケーキ
+- 海外のお客様：店頭のショーケースから指差しでお買い求めいただけます（ご予約は日本語のみ）。英語・中国語（簡体字・繁体字）・韓国語のご案内ページあり
 
 ## 主なページ
 
+- [誕生日ケーキ](https://koimari-cake.com/birthday.html): 誕生日ケーキ（バースデーケーキ）のサイズ・プレート・ろうそく・ご予約方法
+- [ギフト・手土産・贈答品](https://koimari-cake.com/gift.html): 焼き菓子ギフトとのし・ラッピング・領収書・配送
 - [商品一覧（文章と写真）](https://koimari-cake.com/catalog.html): 公開中の商品の名前と説明
 - [ギャラリー](https://koimari-cake.com/gallery.html): 写真で見る商品とオーダーケーキの作例
 - [クリスマスケーキ](https://koimari-cake.com/christmas.html): クリスマスケーキの特設ページ
+- [English](https://koimari-cake.com/en.html) / [简体中文](https://koimari-cake.com/zh-hans.html) / [繁體中文](https://koimari-cake.com/zh-hant.html) / [한국어](https://koimari-cake.com/ko.html): 海外のお客様向けのご案内
 - [店舗情報・アクセス](https://koimari-cake.com/shop.html)
 - [営業日カレンダー](https://koimari-cake.com/calendar.html)
 - [ご予約について](https://koimari-cake.com/reservation.html)

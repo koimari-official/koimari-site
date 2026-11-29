@@ -17,6 +17,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="description" content="大阪市城東区成育のケーキ屋さん こいまり 城東店。京阪・野江駅が最寄り、ライフ・コーナン関目店向かいが目印です。誕生日ケーキやオーダーケーキ、ギフト用焼き菓子をご用意。ご予約はLINE（24時間受付）またはお電話 070-9158-0641 へ。通常はお受け取りの3営業日前まで、2営業日前〜当日はお電話のみで承ります。">
 <meta name="keywords" content="ケーキ屋,オーダーケーキ,誕生日ケーキ,焼き菓子,大阪市城東区,京橋,蒲生四丁目,手作りケーキ,ギフト,こいまり,野江,関目,城東区 誕生日ケーキ">
 <link rel="canonical" href="https://koimari-cake.com/">
+<!-- 外国語のご案内ページとの対応づけ（2026-11-30）。言語を足すときは tools/gen_lang_pages.py の LANGS と合わせる -->
+<link rel="alternate" hreflang="ja" href="https://koimari-cake.com/">
+<link rel="alternate" hreflang="en" href="https://koimari-cake.com/en.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://koimari-cake.com/zh-hans.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://koimari-cake.com/zh-hant.html">
+<link rel="alternate" hreflang="ko" href="https://koimari-cake.com/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://koimari-cake.com/en.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ケーキ屋さん こいまり 城東店｜大阪市城東区・野江・関目の誕生日ケーキ">
 <meta property="og:description" content="季節の素材を大切にした手作りのケーキと焼き菓子。ご予約承ります。">
@@ -828,9 +835,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      画面外にあり、スクロールして上端に達するとposition:stickyで固定される
      （2026-09-07オーナー指示）。 -->
 <div class="hero" id="hero">
-  <div class="hero__brand-mark">
-    <img src="koimari-hero-mark.png" alt="こいまり" class="hero__brand-mark-lockup">
-  </div>
+  <!-- 大見出し（h1）はロゴ画像の代替テキストで持つ（2026-11-30 検索対策。見た目は変えない） -->
+  <h1 class="hero__brand-mark" style="font-size:inherit;font-weight:inherit">
+    <img src="koimari-hero-mark.png" alt="ケーキ屋さん こいまり 城東店｜大阪市城東区の誕生日ケーキ・クリスマスケーキ・ギフト" class="hero__brand-mark-lockup">
+  </h1>
   <div class="hero__dots" id="heroDots"></div>
 </div>
 
@@ -1013,7 +1021,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="section__inner">
     <div class="section__head"><span class="section__en">Recommended</span><h2 class="section__title">誕生日ケーキとおすすめ商品</h2></div>
     <div class="recommended__grid" id="recommendedGrid"></div>
-    <p class="recommended__note">こいまり 城東店の看板商品は、たぬきのケーキ「たぬきち」、いちごを4.5個以上使ったいちごのショートケーキ、北海道ミルクのシュークリームとプリンです。大阪市城東区・野江・関目・京橋・蒲生エリアの誕生日ケーキや記念日のオーダーケーキは、LINE（24時間受付）またはお電話（070-9158-0641）でご予約ください。</p>
+    <p class="recommended__note">こいまり 城東店の看板商品は、たぬきのケーキ「たぬきち」、いちごを4.5個以上使ったいちごのショートケーキ、北海道ミルクのシュークリームとプリンです。大阪市城東区・野江・関目・京橋・蒲生エリアの誕生日ケーキや記念日のオーダーケーキは、LINE（24時間受付）またはお電話（070-9158-0641）でご予約ください。<br>ケーキ選びには<a href="birthday.html" style="text-decoration:underline">誕生日ケーキのご案内</a>、贈り物には<a href="gift.html" style="text-decoration:underline">ギフト・手土産のご案内</a>もどうぞ。</p>
   </div>
 </section>
 
@@ -1172,6 +1180,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="footer__nav-title">お役立ち</div>
       <ul class="footer__nav">
         <li><a href="gallery.html">ギャラリー</a></li>
+        <li><a href="birthday.html">誕生日ケーキ</a></li>
+        <li><a href="gift.html">ギフト・手土産</a></li>
         <li><a href="faq.html">よくある質問</a></li>
         <li><a href="https://lin.ee/tgXqHoK" target="_blank" rel="noopener">ご予約・お問合せ</a></li>
         <li><a href="corporate.html">法人・企業・団体のお客様</a></li>
@@ -1193,6 +1203,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="terms.html">利用規約</a>
       <a href="tokushoho.html">特定商取引法に基づく表記</a>
     </div>
+  </div>
+  <div class="footer__inner" style="margin-bottom:0;justify-content:center;gap:18px;flex-wrap:wrap;font-size:14px">
+    <a href="en.html" hreflang="en" lang="en">English</a>
+    <a href="zh-hans.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+    <a href="zh-hant.html" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>
+    <a href="ko.html" hreflang="ko" lang="ko">한국어</a>
   </div>
 </footer>
 
