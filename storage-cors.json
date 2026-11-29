@@ -2,10 +2,18 @@
   {
     "origin": [
       "https://koimari-official.github.io",
+      "https://www.koimari-cake.com",
+      "https://koimari-cake.com",
       "http://localhost:8000",
       "http://127.0.0.1:8000"
     ],
-    "method": ["GET", "HEAD", "PUT", "POST", "DELETE"],
+    "method": [
+      "GET",
+      "HEAD",
+      "PUT",
+      "POST",
+      "DELETE"
+    ],
     "responseHeader": [
       "Content-Type",
       "Content-Length",
