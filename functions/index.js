@@ -770,7 +770,7 @@ exports.sendPickupReminders = onSchedule(
 // 新規予約が入るたび、スタッフ用LINEグループへ通知する（2026-08-19オーナー指示）。
 // admin.htmlの予約一覧へのリンクを添えることで、通知をタップすればそのまま
 // 「確認電話」「予約確定」のチェックができる画面に移動できるようにする。
-const ADMIN_RESERVATIONS_URL = "https://koimari-official.github.io/koimari-site/admin.html";
+const ADMIN_RESERVATIONS_URL = "https://koimari-cake.com/admin.html";
 
 // 2026-09-23オーナー指示：デコレーションケーキの予約フォーム（member.html）は送信時に
 // お客様のLINEトークへ自動計算した基本料金の目安を案内している。スタッフ通知にも同じ
@@ -2015,8 +2015,8 @@ exports.notifyStoreCorporateEmail = onValueCreated(
 // （admin.html「クーポン」タブ）を見て、有効なクーポンがあればその内容を、無ければ
 // その旨を返信する。クーポン切れでもアイコン自体は常設のままでよいというオーナー判断（2026-08-31）。
 // 2026-10-07：LINEの中ではなくブラウザで開く選択肢を出すため、open.html（どこで開くかの案内）を経由する
-const GALLERY_URL = "https://koimari-official.github.io/koimari-site/open.html?to=gallery.html";
-const SHOP_INFO_URL = "https://koimari-official.github.io/koimari-site/open.html?to=shop.html";
+const GALLERY_URL = "https://koimari-cake.com/open.html?to=gallery.html";
+const SHOP_INFO_URL = "https://koimari-cake.com/open.html?to=shop.html";
 const RICHMENU_MAIN_IMAGE_PATH = path.join(__dirname, "assets", "richmenu-main.jpg");
 const COUPON_TRIGGER_TEXT = "クーポンについて教えてください";
 
@@ -2178,7 +2178,7 @@ function buildCouponReplyText(coupons, todayKey, displayName) {
 // VAPID_PRIVATE_KEY はファイル先頭で定義（他の関数のsecretsからも参照するため）
 const VAPID_PUBLIC_KEY = "BIEybZVJYMYQZ_2NHJ7xoDxU8MoMfG6ICNchRx5UihawOm0JvkqJPHjvJrIidkBngbx589oUajUeU5wGRsDQvcA";
 const PUSH_OWNER_EMAIL = "yoshida.koki1991@gmail.com";
-const ADMIN_RES_URL = "https://koimari-official.github.io/koimari-site/admin.html#reservations";
+const ADMIN_RES_URL = "https://koimari-cake.com/admin.html#reservations";
 
 function jstNowParts(now) {
   const d = new Date(now.getTime() + 9 * 3600000);

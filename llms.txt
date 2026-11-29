@@ -9,15 +9,15 @@
 
 ## 主なページ
 
-- [商品一覧（文章と写真）](https://koimari-official.github.io/koimari-site/catalog.html): 公開中の商品の名前と説明
-- [ギャラリー](https://koimari-official.github.io/koimari-site/gallery.html): 写真で見る商品とオーダーケーキの作例
-- [クリスマスケーキ](https://koimari-official.github.io/koimari-site/christmas.html): クリスマスケーキの特設ページ
-- [店舗情報・アクセス](https://koimari-official.github.io/koimari-site/shop.html)
-- [営業日カレンダー](https://koimari-official.github.io/koimari-site/calendar.html)
-- [ご予約について](https://koimari-official.github.io/koimari-site/reservation.html)
-- [よくあるご質問](https://koimari-official.github.io/koimari-site/faq.html)
-- [お知らせ](https://koimari-official.github.io/koimari-site/news.html)
-- [法人・企業・団体のお客様](https://koimari-official.github.io/koimari-site/corporate.html)
+- [商品一覧（文章と写真）](https://koimari-cake.com/catalog.html): 公開中の商品の名前と説明
+- [ギャラリー](https://koimari-cake.com/gallery.html): 写真で見る商品とオーダーケーキの作例
+- [クリスマスケーキ](https://koimari-cake.com/christmas.html): クリスマスケーキの特設ページ
+- [店舗情報・アクセス](https://koimari-cake.com/shop.html)
+- [営業日カレンダー](https://koimari-cake.com/calendar.html)
+- [ご予約について](https://koimari-cake.com/reservation.html)
+- [よくあるご質問](https://koimari-cake.com/faq.html)
+- [お知らせ](https://koimari-cake.com/news.html)
+- [法人・企業・団体のお客様](https://koimari-cake.com/corporate.html)
 
 ## 商品のカテゴリー
 

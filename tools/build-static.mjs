@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = "https://koimari-official.github.io/koimari-site/";
+const SITE = "https://koimari-cake.com/";
 const DB = "https://koimari-tasting-default-rtdb.asia-southeast1.firebasedatabase.app";
 const STORE = "ケーキ屋さん こいまり 城東店";
 const ADDRESS = "〒536-0007 大阪府大阪市城東区成育2丁目13-15 アイビーマンション1階";
