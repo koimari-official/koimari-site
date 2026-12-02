@@ -899,9 +899,9 @@ function sizeWithDiameter(size) {
 // 12月20日までに店頭でお支払いいただく（2026-09-29オーナー指示）。それ以外は当日店頭でご精算。
 // member.html の paymentNoticeText()・XMAS_PAYMENT_DEADLINE と内容をそろえること。
 const XMAS_PAYMENT_DEADLINE = "12月20日";
-// 2026-10-28オーナー決定：お渡しが12/1〜12/31に広がったため、先払いは混む日（12/21〜31のお受け取り）だけ。
+// 2026-10-28オーナー決定：お渡しが12/1〜12/31に広がったため、先払いは混む日（12/22〜31のお受け取り）だけ。
 // 12/1〜20のお受け取りは、お受け取りの際のお支払いでよい。予約フォーム・管理画面は cake-pricing.js の christmasNeedsPrepay（同じ決まり）
-const XMAS_PREPAY_FROM_DAY = 21;
+const XMAS_PREPAY_FROM_DAY = 22;
 function xmasNeedsPrepay(data) {
   if (!data || !data.christmasOrder) return false;
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(pickupDateOf(data));
@@ -922,7 +922,7 @@ function paymentLines(data, stage) {
     lines.push("◇お支払い済みです", "　ありがとうございます");
     return lines;
   }
-  if (xmasNeedsPrepay(data)) { // 12/21〜31のお受け取りのクリスマスケーキだけ先払い（2026-10-28）
+  if (xmasNeedsPrepay(data)) { // 12/22〜31のお受け取りのクリスマスケーキだけ先払い（2026-10-28・2026-12-02開始日を22日に変更）
     lines.push("◇" + XMAS_PAYMENT_DEADLINE + "までに店頭へ", "　お支払いにお越しください"); // 2026-10-26オーナー指示の文言
     // 2026-10-02オーナー確認：LINEで予約 → 12/20までに店頭で前払い。お支払いの時点でご予約確定
     lines.push("◇お支払いの時点で", "　ご予約確定となります");
@@ -931,7 +931,7 @@ function paymentLines(data, stage) {
     return lines;
   }
   lines.push("◇お支払いは、お引き渡しの際に", "　店頭でお願いいたします"); // 未払い（2026-10-26オーナー指示：お引き渡し時）
-  if (!(data && data.christmasOrder) && xmasPrepayNoticeActive()) lines.push("※12月21日〜31日お受け取りの", "　クリスマスケーキは、" + XMAS_PAYMENT_DEADLINE, "　までに店舗での事前精算が必要です");
+  if (!(data && data.christmasOrder) && xmasPrepayNoticeActive()) lines.push("※12月22日〜31日お受け取りの", "　クリスマスケーキは、" + XMAS_PAYMENT_DEADLINE, "　までに店舗での事前精算が必要です");
   return lines;
 }
 
@@ -1053,7 +1053,7 @@ function buildFollowMessage(pick, coupons) {
     "◆お支払い",
     "◇お引き取り日当日、",
     "　お受け取りの際に店頭で",
-    ...(xmasPrepayNoticeActive() ? ["※12月21日〜31日お受け取りの", "　クリスマスケーキは、" + XMAS_PAYMENT_DEADLINE, "　までに店舗での事前精算が必要です"] : [])
+    ...(xmasPrepayNoticeActive() ? ["※12月22日〜31日お受け取りの", "　クリスマスケーキは、" + XMAS_PAYMENT_DEADLINE, "　までに店舗での事前精算が必要です"] : [])
   );
   return lines.join("\n");
 }
@@ -1066,7 +1066,7 @@ function buildReserveCard(pick, imageUrl) {
       contents: [
         { type: "text", text: "ケーキのご予約", weight: "bold", size: "xl", color: "#2e2118" },
         { type: "text", text: pick && pick.code ? "さきほど選んだケーキが入った予約フォームが開きます" : "写真から選んで、そのままLINEでご予約いただけます", wrap: true, size: "sm", color: "#4a3a2a" },
-        { type: "text", text: "お支払いはお引き取り日当日、お受け取りの際に店頭で" + (xmasPrepayNoticeActive() ? "（12月21日〜31日お受け取りのクリスマスケーキは" + XMAS_PAYMENT_DEADLINE + "までに店舗で事前精算）" : ""), wrap: true, size: "xs", color: "#856e58", margin: "md" },
+        { type: "text", text: "お支払いはお引き取り日当日、お受け取りの際に店頭で" + (xmasPrepayNoticeActive() ? "（12月22日〜31日お受け取りのクリスマスケーキは" + XMAS_PAYMENT_DEADLINE + "までに店舗で事前精算）" : ""), wrap: true, size: "xs", color: "#856e58", margin: "md" },
       ],
     },
     footer: {
@@ -1767,7 +1767,7 @@ function buildCustomerConfirmationEmailText(data) {
     xmasNeedsPrepay(data)
       ? "お支払い: クリスマスケーキのお支払いは、" + XMAS_PAYMENT_DEADLINE + "までに店頭でお願いいたします（お支払いの時点でご予約確定となります。お引き渡し当日のお会計は承っておりません）。"
       : "お支払い: お引き取り日当日、お受け取りの際に店頭でお願いいたします。",
-    ...(!data.christmasOrder && xmasPrepayNoticeActive() ? ["※12月21日〜31日にお受け取りのクリスマスケーキは、" + XMAS_PAYMENT_DEADLINE + "までに店舗での事前精算が必要です。"] : []),
+    ...(!data.christmasOrder && xmasPrepayNoticeActive() ? ["※12月22日〜31日にお受け取りのクリスマスケーキは、" + XMAS_PAYMENT_DEADLINE + "までに店舗での事前精算が必要です。"] : []),
     "",
     "後ほど、詳細確認のためスタッフよりお電話またはチャットでご連絡いたします。ご予約内容の変更・キャンセルも、お電話にて承っております。",
     "",
