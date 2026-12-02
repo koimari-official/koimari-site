@@ -23,7 +23,7 @@
       "6号": { cm: "約18cm", serves: "7〜8人前" },
       "7号": { cm: "約21cm", serves: "9〜10人前" }
     },
-    christmas: { deadlineMonth: 12, deadlineDay: 20, webDeadlineDay: 18, prepayFromDay: 21 }, // 先払いは12/21〜31のお受け取りだけ（2026-10-28オーナー決定） // 締切：店頭は12/20、Web・お電話は12/18（2026-10-28オーナー指示・チラシどおり）
+    christmas: { deadlineMonth: 12, deadlineDay: 20, webDeadlineDay: 18, prepayFromDay: 22 }, // 先払いは12/22〜31のお受け取りだけ（2026-10-28オーナー決定・2026-12-02開始日を22日に変更） // 締切：店頭は12/20、Web・お電話は12/18（2026-10-28オーナー指示・チラシどおり）
     fruitTopping: { "セルクル": 500, "3号": 600, "4号": 900, "5号": 1300, "6号": 1600, "7号": 1900 }, // 2026-10-22オーナー指示（ケーキ・タルト共通。多段は段ごと）
     chocoCream: 500,
     colorCream: { 1: 500, 2: 1000, 3: 1500 },
@@ -297,12 +297,12 @@
   }
 
   // クリスマスケーキの先払いが要るか（2026-10-28オーナー決定：お渡しが12/1〜31に広がったため、混む日だけ）。
-  // 12/21〜31のお受け取り＝12/20までに店頭で先払い。12/1〜20のお受け取り＝お受け取りの際のお支払いでよい。日付が分からないときは先払いの案内。
+  // 12/22〜31のお受け取り＝12/20までに店頭で先払い。12/1〜21のお受け取り＝お受け取りの際のお支払いでよい。日付が分からないときは先払いの案内。
   // functions/index.js の xmasNeedsPrepay と同じ決まり
   function christmasNeedsPrepay(pickup) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(pickup || ""));
     if (!m) return true;
-    return Number(m[2]) === SPEC.christmas.deadlineMonth && Number(m[3]) >= (SPEC.christmas.prepayFromDay || 21);
+    return Number(m[2]) === SPEC.christmas.deadlineMonth && Number(m[3]) >= (SPEC.christmas.prepayFromDay || 22);
   }
 
   // 管理画面(admin.html)で設定した料金・納期の上書き値（Firebase koimariContent/cakeSpecOverrides）をSPECに反映する。
