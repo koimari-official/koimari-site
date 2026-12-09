@@ -374,8 +374,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 40px 26px 80px; }
 .ho-row.is-done td{color:#9a8f82}
 .ho-row.is-done .ho-name b,.ho-row.is-done .ho-order b{color:#9a8f82}
 .ho-st{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#7a1f2b}
-.ho-row.is-cancel td{color:#9a8f82}
-.ho-row.is-cancel .ho-name b,.ho-row.is-cancel .ho-order b{color:#9a8f82;text-decoration:line-through}
+.ho-row.is-unpaid td{background:#fbeef0}
+.ho-row.is-unpaid .ho-name b{color:#7a1f2b}
 .ho-cancel{display:inline-block;font-size:14px;font-weight:700;color:#7a1f2b;line-height:1.4;white-space:nowrap}
 .ho-cancel small{display:block;font-size:12px;font-weight:400}
 .ho-help{font-size:12.5px;color:#856e58;line-height:1.7;margin:10px 0 0}
@@ -5539,6 +5539,20 @@ async function updateResPayment(idx, checked, presetActor) {
   const patch = { paymentDone: checked, paymentDoneAt: checked ? new Date().toISOString() : null, paymentDoneBy: checked ? actor : null };
   await saveResPatch(key, patch, checked ? "支払い" : "支払いを外す");
 }
+// クリスマスの先払い（12/22〜31のお受け取り）で、12/20までにお支払いがなかった方へのお電話の記録（2026-12-09オーナー指示：予約は消さず、お店から電話する）。
+// ポータルのお知らせ（バナー）と12/21朝のスタッフ通知は、ここに✓が入っていない予約だけを出す。
+async function updateResXmasPayCall(idx, checked) {
+  const key = resKeyNow(idx); // 押した瞬間の予約で決める
+  if (!loadList(RES_KEY)[idx]) return;
+  if (!checked) {
+    if (!confirm("「支払いの電話済み」を外しますか？")) { renderReservations(); return; }
+    await saveResPatch(key, { xmasPayCallDone: false, xmasPayCallAt: null, xmasPayCallBy: null }, "支払いの電話済みを外す");
+    return;
+  }
+  const actor = await askActor("お電話した人");
+  if (!actor) { renderReservations(); return; }
+  await saveResPatch(key, { xmasPayCallDone: true, xmasPayCallAt: new Date().toISOString(), xmasPayCallBy: actor }, "支払いの電話");
+}
 // 予約の検索（2026-10-02オーナー指示：お客様から電話が来たら予約番号や会員情報で探せるように）。
 // 予約番号は「142」「0142」「No.0142」のどれでも当たる。電話番号はハイフン・空白を無視して比べる。
 function reservationMatches(r, q) {
@@ -6405,6 +6419,7 @@ function resCardHtml(r, idx, byTel) {
         (isXmasRes(r) ? "" : '<label class="' + (r.confirmCallDone ? "on" : overdue ? "ng" : "") + '"><input type="checkbox" onchange="updateResConfirmCall(' + idx + ',this.checked)"' + (r.confirmCallDone ? " checked" : "") + ">電話済み" + (overdue ? "（要電話）" : "") + byText(r.confirmCallBy, r.confirmCallAt) + "</label>") +
         (isXmasRes(r) ? "" : '<label class="' + (r.reservationConfirmed ? "on" : "") + '"><input type="checkbox" onchange="updateResConfirmed(' + idx + ',this.checked)"' + (r.reservationConfirmed ? " checked" : "") + ">内容確定" + (r.reservationConfirmedBy ? byText(r.reservationConfirmedBy, r.reservationConfirmedAt) : (r.channel === "LINE" ? "（電話済みでLINE自動連絡）" : "")) + "</label>") +
         '<label class="' + (r.paymentDone ? "on" : payOverdue ? "ng" : "") + '"><input type="checkbox" onchange="updateResPayment(' + idx + ',this.checked)"' + (r.paymentDone ? " checked" : "") + ">支払済み" + (r.christmasOrder && !r.paymentDone ? "（12/20までに店頭）" : "") + byText(r.paymentDoneBy, r.paymentDoneAt) + "</label>" +
+        (r.christmasOrder && (payOverdue || r.xmasPayCallDone) ? '<label class="' + (r.xmasPayCallDone ? "on" : "ng") + '"><input type="checkbox" onchange="updateResXmasPayCall(' + idx + ',this.checked)"' + (r.xmasPayCallDone ? " checked" : "") + ">支払いの電話済み" + (r.xmasPayCallDone ? "" : "（要電話）") + byText(r.xmasPayCallBy, r.xmasPayCallAt) + "</label>" : "") + // 2026-12-09
         '<label class="' + (handed ? "on" : handOverdue ? "ng" : "") + '"><input type="checkbox" onchange="updateResHanded(' + idx + ',this.checked)"' + (handed ? " checked" : "") + ">お渡し済み" + (handOverdue ? "（受け取り日を過ぎています）" : "") + byText(r.handedOverBy, r.handedOverAt) + "</label>" +
         '<button type="button" class="rc-open" onclick="openReservationEditor(' + idx + ')">詳細・変更</button>' +
         '<button type="button" class="rc-del" onclick="deleteOneReservation(' + idx + ')">削除</button>' +
@@ -6549,13 +6564,13 @@ function hoSortRows(rows) { // 受け取り時刻の順（時刻が未定は最�
   return rows.slice().sort((a, b) => (hoXmasCancelled(a.r) - hoXmasCancelled(b.r)) || (resPickupTime(a.r) || "99:99").localeCompare(resPickupTime(b.r) || "99:99") || (Number(a.r.reservationNo) || 0) - (Number(b.r.reservationNo) || 0));
 }
 function hoDayKeys(rows) {
-  const s = {}; rows.forEach(({ r }) => { s[hoDayOf(r)] = (s[hoDayOf(r)] || 0) + (hoXmasCancelled(r) ? 0 : 1); });
+  const s = {}; rows.forEach(({ r }) => { s[hoDayOf(r)] = (s[hoDayOf(r)] || 0) + 1; }); // 未払い・要電話のご予約も数える（予約は消さない・2026-12-09）
   return { counts: s, keys: Object.keys(s).sort((a, b) => (a === "未定") - (b === "未定") || a.localeCompare(b)) };
 }
 function hoDayLabel(d) { return d === "未定" ? "日付未定" : resDateLabel(d); }
-// 先払いのクリスマス（12/21〜31のお受け取り）で、まだお支払いがない
+// 先払いのクリスマス（12/22〜31のお受け取り）で、まだお支払いがない
 function hoPrepayUnpaid(r) { return isXmasRes(r) && !r.paymentDone && !isHandedOver(r) && r.status !== "引取りなし" && !!(window.CakePricing && CakePricing.christmasNeedsPrepay && CakePricing.christmasNeedsPrepay(resPickupDate(r))); }
-// 12/20を過ぎてもお支払いがない → 当日はキャンセル扱い（お渡ししない・当日のお会計もしない）（2026-11-18オーナー指示）
+// 12/20を過ぎてもお支払いがない → 予約は消さず「未払い・要電話」として分けて出す。お店から電話する（2026-12-09オーナー指示。11/18の「当日キャンセル扱い」から変更）
 function hoXmasCancelled(r) { const d = resPickupDate(r); return hoPrepayUnpaid(r) && /^\d{4}-\d{2}-\d{2}$/.test(d) && resTodayStr() > d.slice(0, 4) + "-12-20"; }
 // ご注文（一覧はすべてクリスマスケーキなので、頭の「クリスマスケーキ」は付けない）
 function hoOrderTitle(r) { return resCardTitle(r, { noWhen: true }).replace(/^クリスマスケーキ\s*/, "") || "クリスマスケーキ"; }
@@ -6614,10 +6629,10 @@ function renderHandoverList(area, fullList) {
   let rows = dayRows;
   if (q) rows = rows.filter((x) => reservationMatches(x.r, q));
   if (unpaidOnly) rows = rows.filter((x) => !x.r.paymentDone);
-  if (hoUndoneOnly) rows = rows.filter((x) => !isHandedOver(x.r) && !hoXmasCancelled(x.r));
+  if (hoUndoneOnly) rows = rows.filter((x) => !isHandedOver(x.r)); // 未払い・要電話の方も「まだ」に入れる（2026-12-09）
   let html = '<div class="ho-days">' + keys.map((d) => '<button type="button" class="' + (d === hoDay ? "on" : "") + '" onclick="hoSetDay(\'' + d + '\')">' + escapeHtml(hoDayLabel(d)) + "<small>" + counts[d] + "件</small></button>").join("") + "</div>";
   html += '<p class="ho-sum"><b>' + escapeHtml(hoDayLabel(hoDay)) + "</b>　全" + liveRows.length + "件　お渡し済み " + doneN + "件　<b>まだ " + (liveRows.length - doneN) + "件</b>" + (unpaidN ? "　（お支払いがまだ " + unpaidN + "件）" : "") +
-    (cancN ? "　／　キャンセル扱い " + cancN + "件（12月20日までにお支払いなし）" : "") + "</p>";
+    (cancN ? "　／　<b>未払い・要電話 " + cancN + "件</b>（12月20日までにお支払いなし）" : "") + "</p>";
   html += '<p class="ho-counts">ケーキ別：' + escapeHtml(hoCakeCounts(dayRows) || "なし") + "</p>";
   html += '<div class="ho-tools"><button type="button" class="btn btn--small" onclick="hoPrint(false)">この日のリストを印刷</button>' +
     '<button type="button" class="btn btn--small btn--ghost" onclick="hoPrint(true)">全部の日を印刷（日ごとに別の紙）</button>' +
@@ -6630,18 +6645,18 @@ function renderHandoverList(area, fullList) {
         const handed = isHandedOver(r), canc = hoXmasCancelled(r);
         const subs = hoOrderSubs(r);
         const payWait = canc ? "12/20までにお支払いなし" : hoPrepayUnpaid(r) ? hoAmountText(r) + "・12/20までに店頭" : hoAmountText(r);
-        return '<tr class="ho-row' + (canc ? " is-cancel" : handed ? " is-done" : "") + '">' +
+        return '<tr class="ho-row' + (canc ? " is-unpaid" : handed ? " is-done" : "") + '">' +
           '<td class="ho-time">' + escapeHtml(resPickupTime(r) || "未定") + "</td>" +
           '<td class="ho-no">' + escapeHtml(r.reservationNo ? String(r.reservationNo).padStart(4, "0") : "—") + '<button type="button" onclick="openReservationEditor(' + idx + ')">詳細</button></td>' +
           '<td class="ho-name"><b>' + escapeHtml(r.name || "") + " 様</b><small>" + escapeHtml(r.furigana || "") + "</small><small>" + escapeHtml(r.tel || "") + "</small>" +
             (r.status === "引取りなし" ? '<span class="ho-st">引取りなし</span>' : "") + "</td>" +
           '<td class="ho-order"><b>' + escapeHtml(hoOrderTitle(r)) + "</b>" + subs.map((s) => "<small>" + escapeHtml(s) + "</small>").join("") + "</td>" +
           '<td><label class="ho-chk' + (r.paymentDone ? " on" : "") + '"><input type="checkbox" onchange="hoToggle(' + idx + ',\'pay\',this.checked)"' + (r.paymentDone ? " checked" : "") + "><span>" + (r.paymentDone ? "支払済み" : (canc ? "未払い" : "まだ") + "<small>" + escapeHtml(payWait) + "</small>") + "</span></label></td>" +
-          (canc ? '<td><span class="ho-cancel">キャンセル扱い<small>お渡ししません</small></span></td></tr>' :
+          (canc ? '<td><span class="ho-cancel">未払い・要電話<small>' + (r.xmasPayCallDone ? "電話済み" + byText(r.xmasPayCallBy, r.xmasPayCallAt) : "まだ電話していません") + '</small></span></td></tr>' :
           '<td><label class="ho-chk' + (handed ? " on" : "") + '"><input type="checkbox" onchange="hoToggle(' + idx + ',\'hand\',this.checked)"' + (handed ? " checked" : "") + "><span>" + (handed ? "お渡し済み" : "まだ") + "</span></label></td></tr>");
       }).join("") + "</tbody></table></div>";
   }
-  html += '<p class="ho-help">受け渡しの日は、前もって印刷した紙の□に✓を付けてください。落ち着いてから、この画面で「支払済み」「お渡し済み」に✓を入れます（予約カード・表にも同じく反映されます）。キャンセルのご予約はこの一覧に出しません。<br>12月21日〜31日のお受け取りで、12月20日までにお支払いがない方は当日キャンセル扱いです（お渡し・当日のお会計はしません）。12月21日からは一覧の最後に「キャンセル扱い」として分けて出します。お支払いの記録もれだったときは「支払済み」に✓を入れると、ふつうの行に戻ります。</p>';
+  html += '<p class="ho-help">受け渡しの日は、前もって印刷した紙の□に✓を付けてください。落ち着いてから、この画面で「支払済み」「お渡し済み」に✓を入れます（予約カード・表にも同じく反映されます）。キャンセルのご予約はこの一覧に出しません。<br>12月22日〜31日のお受け取りで、12月20日までにお支払いがない方も、ご予約は消しません。12月21日からは一覧の最後に「未払い・要電話」として分けて出しますので、お店からお電話してください（予約カードの「支払いの電話済み」に✓を入れると記録され、ポータルのお知らせから消えます）。お支払いを受けたら「支払済み」に✓を入れると、ふつうの行に戻ります。</p>';
   area.innerHTML = html;
   return rows.length;
 }
@@ -6653,7 +6668,7 @@ function hoPrintDayHtml(day, rows, printedAt) {
     const handed = isHandedOver(r), cancelled = hoXmasCancelled(r);
     const subs = hoOrderSubs(r);
     const pay = r.paymentDone ? "済" : cancelled ? "未払い" : hoPrepayUnpaid(r) ? '<span class="hop-small">未払い</span><span class="hop-sub">12/20まで</span>' : '<span class="hop-box"></span>' + escapeHtml(hoAmountText(r));
-    const hand = cancelled ? '<span class="hop-small">キャンセル扱い</span>' : handed ? "済" : r.status === "引取りなし" ? "引取りなし" : '<span class="hop-box"></span>';
+    const hand = cancelled ? '<span class="hop-small">' + (r.xmasPayCallDone ? "電話済み" : "要電話") + '</span>' : handed ? "済" : r.status === "引取りなし" ? "引取りなし" : '<span class="hop-box"></span>';
     return "<tr>" +
       '<td class="hop-time">' + escapeHtml(resPickupTime(r) || "未定") + "</td>" +
       '<td class="hop-c">' + escapeHtml(r.reservationNo ? String(r.reservationNo).padStart(4, "0") : "—") + "</td>" +
@@ -6664,15 +6679,15 @@ function hoPrintDayHtml(day, rows, printedAt) {
       (cancelled ? '<td class="hop-c" colspan="2">' + hand + "</td></tr>" : '<td class="hop-c">' + hand + "</td><td></td></tr>");
   };
   const body = live.map(rowHtml).join("") +
-    (canc.length ? '<tr><td colspan="8" class="hop-sep">12月20日までにお支払いがなかったご予約（キャンセル扱い・お渡ししません）</td></tr>' + canc.map(rowHtml).join("") : "");
+    (canc.length ? '<tr><td colspan="8" class="hop-sep">12月20日までにお支払いがなかったご予約（未払い・要電話）</td></tr>' + canc.map(rowHtml).join("") : "");
   return '<section class="hop-page"><div class="hop-head"><span class="hop-title">クリスマスケーキ 受け渡しリスト</span><span class="hop-date">' + escapeHtml(hoDayLabel(day)) + "</span>" +
-    '<span class="hop-meta">全' + live.length + "件" + (canc.length ? "（ほかにキャンセル扱い" + canc.length + "件）" : "") + "　印刷 " + escapeHtml(printedAt) + "</span></div>" +
+    '<span class="hop-meta">全' + live.length + "件" + (canc.length ? "（ほかに未払い・要電話" + canc.length + "件）" : "") + "　印刷 " + escapeHtml(printedAt) + "</span></div>" +
     '<div class="hop-counts">ケーキ別：' + escapeHtml(hoCakeCounts(rows) || "なし") + "</div>" +
     '<table class="hop-table"><colgroup><col style="width:8%"><col style="width:9%"><col style="width:16%"><col style="width:14%"><col style="width:26%"><col style="width:11%"><col style="width:7%"><col style="width:9%"></colgroup>' +
     "<thead><tr><th>時刻</th><th>予約番号</th><th>お名前</th><th>電話番号</th><th>ご注文</th><th>お支払い</th><th>お渡し</th><th>担当</th></tr></thead><tbody>" +
     (body || '<tr><td colspan="8" class="hop-c">この日のご予約はありません</td></tr>') + "</tbody></table>" +
     '<div class="hop-foot">受け渡したら「お渡し」の□に✓、お会計をいただいたら「お支払い」の□に✓。落ち着いてから、管理画面の「予約・応募」→「クリスマス受け渡し」で入力してください。' +
-    (day !== "未定" && window.CakePricing && CakePricing.christmasNeedsPrepay && CakePricing.christmasNeedsPrepay(day) ? "<br>この日は先払いの日です。12月20日までにお支払いがない方は、当日キャンセル扱い（お渡し・当日のお会計はしません）。" + (waiting ? "「未払い（12/20まで）」の方は、12月21日以降に印刷し直すとキャンセル扱いに分かれます。" : "") : "") + "</div></section>";
+    (day !== "未定" && window.CakePricing && CakePricing.christmasNeedsPrepay && CakePricing.christmasNeedsPrepay(day) ? "<br>この日は先払いの日です。12月20日までにお支払いがない方には、お店からお電話します（ご予約は消しません）。" + (waiting ? "「未払い（12/20まで）」の方は、12月21日以降に印刷し直すと「未払い・要電話」に分かれます。" : "") : "") + "</div></section>";
 }
 function hoPrint(allDays) {
   const all = hoAllRows();
@@ -6763,7 +6778,7 @@ function renderReservationsTable() {
       <td style="text-align:center;">
         <input type="checkbox" onchange="updateResPayment(${idx},this.checked)" ${r.paymentDone?"checked":""} style="width:18px;height:18px;cursor:pointer;">
         ${r.christmasOrder?(!window.CakePricing||!CakePricing.christmasNeedsPrepay||CakePricing.christmasNeedsPrepay(r.finalPickupDate||r.pickupDate)?'<div style="margin-top:4px;font-size:10px;font-weight:700;color:#0b7a37;white-space:nowrap;">🎄 12/20までに店頭で</div>':'<div style="margin-top:4px;font-size:10px;font-weight:700;color:#0b7a37;white-space:nowrap;">🎄 受け取り時にお会計</div>'):""}
-        ${payOverdue?'<div style="margin-top:4px;font-size:11px;color:#b03b48;font-weight:700;white-space:nowrap;">⚠ 支払い期限超過</div>':""}
+        ${payOverdue?'<div style="margin-top:4px;font-size:11px;color:#b03b48;font-weight:700;white-space:nowrap;">⚠ 支払い期限超過'+(r.xmasPayCallDone?'（電話済み）':'・要電話')+'</div>':""}
         ${r.paymentDone?byLine(r.paymentDoneBy, r.paymentDoneAt):""}
       </td>
       <td style="text-align:center;">

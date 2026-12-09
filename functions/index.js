@@ -739,19 +739,21 @@ exports.sendPickupReminders = onSchedule(
     schedule: "every 15 minutes",
     region: "asia-northeast1",
     timeZone: "Asia/Tokyo",
-    secrets: [LINE_CHANNEL_ACCESS_TOKEN],
+    secrets: [LINE_CHANNEL_ACCESS_TOKEN, VAPID_PRIVATE_KEY],
   },
   async () => {
     const accessToken = LINE_CHANNEL_ACCESS_TOKEN.value();
     const snap = await admin.database().ref("reservations").once("value");
     const all = snap.val() || {};
     const now = new Date();
+    const xmasUnpaid = []; // 12/20までにお支払いがなく、まだお電話していないクリスマスのご予約
 
     for (const [key, data] of Object.entries(all)) {
       const xp = dueXmasPayReminder(data, now);
       if (xp && await pushLineMessage(data.lineUserId, buildXmasPayMessage(data, xp), accessToken)) {
         await admin.database().ref(`reservations/${key}/reminderSent/${xp}`).set(now.toISOString());
       }
+      if (xmasPayOverdue(data, now) && !data.xmasPayCallDone && !data.handedOver && !["キャンセル", "完了", "引取りなし"].includes(data.status)) xmasUnpaid.push(data);
       const stages = dueReminderStages(data, now);
       if (!stages.length) continue;
       const target = computePickupDateTime(data).toISOString();
@@ -763,9 +765,27 @@ exports.sendPickupReminders = onSchedule(
         }
       }
     }
+    try { await notifyXmasUnpaidCalls(xmasUnpaid, accessToken, now); } catch (e) { console.warn("未払いクリスマスの電話のお知らせ:", e.message); }
     try { await sendBirthdayReminders(all, accessToken, now); } catch (e) { console.warn("お誕生日リマインダー:", e.message); }
   }
 );
+
+// 12/21の朝（9時以降の最初の回・1回だけ）、12/20までにお支払いがなかったクリスマスのご予約をスタッフに知らせ、電話をお願いする（2026-12-09オーナー指示）。
+// スタッフLINEグループとWeb Push（管理画面の権限がある人）。電話番号は載せない（管理画面の予約カードから掛ける）
+async function notifyXmasUnpaidCalls(list, accessToken, now) {
+  if (!list.length) return;
+  const jst = new Date(now.getTime() + 9 * 3600000);
+  if (jst.toISOString().slice(5, 10) !== "12-21" || jst.getUTCHours() < 9) return;
+  const markRef = admin.database().ref("koimariOps/xmasUnpaidNotice/" + jst.getUTCFullYear());
+  if ((await markRef.once("value")).val()) return;
+  await markRef.set(now.toISOString());
+  const rows = list.slice().sort((a, b) => String(pickupDateOf(a)).localeCompare(String(pickupDateOf(b))))
+    .map((d) => "・" + (d.reservationNo ? formatReservationNo(d.reservationNo) + " " : "") + (d.name || "お客様") + "様（" + formatPickupDateTimeJp(d.finalPickupDate || d.pickupDate, d.finalPickupTime || d.pickupTime) + "）");
+  const text = ["📞 クリスマスケーキ", "12月20日までにお支払いがなかったご予約が" + list.length + "件あります。", "お電話でご確認をお願いします（ご予約は消しません）。", "", ...rows, "", "電話したら、管理画面の予約カードの「支払いの電話済み」に✓を入れてください。", ADMIN_RES_URL].join("\n");
+  const groupId = (await admin.database().ref("koimariOps/staffNotifyGroupId").once("value")).val();
+  if (groupId) await pushLineMessage(groupId, text, accessToken);
+  try { await pushToStaff({ title: "未払いのクリスマスのご予約 " + list.length + "件", body: "12月20日までにお支払いがなかった方へ、お電話をお願いします", tag: "xmas-unpaid", url: ADMIN_RES_URL, kind: "new" }); } catch (e) { console.warn("通知:", e.message); }
+}
 
 // 新規予約が入るたび、スタッフ用LINEグループへ通知する（2026-08-19オーナー指示）。
 // admin.htmlの予約一覧へのリンクを添えることで、通知をタップすればそのまま
@@ -915,11 +935,22 @@ function xmasPrepayNoticeActive(now) {
   return m === 10 || m === 11 || (m === 12 && day <= 20);
 }
 // stage: "received"（予約直後）/ "confirmed"（確定連絡）/ "reminder"（リマインド）
+// 12/22〜31お受け取りのクリスマスケーキで、12/20を過ぎてもお支払いがない（日本時間で判定）。予約は消さず、お店から電話する（2026-12-09オーナー指示）
+function xmasPayOverdue(data, now) {
+  if (!data || data.paymentDone || !xmasNeedsPrepay(data)) return false;
+  const y = (/^(\d{4})-/.exec(pickupDateOf(data)) || [])[1];
+  const today = new Date((now ? now.getTime() : Date.now()) + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  return !!y && today > y + "-12-20";
+}
 function paymentLines(data, stage) {
   const lines = ["", "◆お支払い"];
   // 管理画面の「支払い」にチェックが入っていれば、済んでいることをお伝えする（2026-10-26オーナー指示）
   if (data && data.paymentDone) {
     lines.push("◇お支払い済みです", "　ありがとうございます");
+    return lines;
+  }
+  if (xmasPayOverdue(data)) { // 12/21以降も未払い：期限の案内は出さず、お店からお電話する旨だけ（2026-12-09オーナー承認の文面）
+    lines.push("◇お支払いの確認が", "　できておりません", "◇店舗よりお電話で", "　ご連絡いたします");
     return lines;
   }
   if (xmasNeedsPrepay(data)) { // 12/22〜31のお受け取りのクリスマスケーキだけ先払い（2026-10-28・2026-12-02開始日を22日に変更）
