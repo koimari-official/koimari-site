@@ -382,13 +382,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 40px 26px 80px; }
 /* 受け渡しリストの印刷（白黒・塗りつぶしなし・罫線は黒の実線） */
 #hoPrintSheet{display:none}
 @media print{
-  @page{size:A4 portrait;margin:10mm}
+  @page{size:A4 portrait;margin:0} /* 余白は .hop-page の内側に持たせる（印刷画面の余白が「なし」でも同じ余白になる・2026-12-09） */
   body.ho-printing{background:#fff!important;padding:0!important;margin:0!important}
   body.ho-printing > *:not(#hoPrintSheet){display:none!important}
   body.ho-printing #hoPrintSheet{display:block!important}
 }
 #hoPrintSheet,#hoPrintSheet *{color:#000!important;background:none!important;box-shadow:none!important}
-.hop-page{font-family:var(--font-sans);break-after:page;page-break-after:always}
+.hop-page{font-family:var(--font-sans);break-after:page;page-break-after:always;padding:15mm 14mm;box-sizing:border-box;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hop-page:last-child{break-after:auto;page-break-after:auto}
 .hop-head{display:flex;align-items:baseline;gap:4mm;flex-wrap:wrap;margin:0 0 2mm}
 .hop-title{font-size:11pt;font-weight:700}
@@ -404,9 +404,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 40px 26px 80px; }
 .hop-time{font-size:12.5pt;font-weight:700;text-align:center;white-space:nowrap}
 .hop-name{font-size:11pt;font-weight:700}
 .hop-sub{display:block;font-size:8.5pt;font-weight:400;line-height:1.35;margin-top:0.6mm}
-.hop-box{display:inline-block;width:6mm;height:6mm;border:0.4mm solid #000;vertical-align:middle}
-.hop-pay{white-space:nowrap}
-.hop-pay .hop-box{width:4.5mm;height:4.5mm;margin-right:1mm}
+.hop-box{display:inline-block;width:5.5mm;height:5.5mm;border:0.4mm solid #000;vertical-align:middle;position:relative;box-sizing:border-box}
+.hop-box.is-on::after{content:"✓";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:11pt;font-weight:700;line-height:1}
+.hop-mark{text-align:center}
+.hop-mark .hop-box{display:block;margin:0 auto}
+.hop-note{display:block;font-size:8pt;line-height:1.3;margin-top:0.8mm;text-align:center}
+.hop-note--b{font-weight:700}
+.hop-tel{white-space:nowrap;font-size:9.5pt}
 .hop-foot{font-size:9pt;margin-top:2.5mm;line-height:1.5}
 .hop-sep{font-size:9pt;font-weight:700;padding:1.2mm 1.4mm!important}
 .hop-small{font-size:8.5pt;font-weight:700;white-space:nowrap}
@@ -6667,27 +6671,32 @@ function hoPrintDayHtml(day, rows, printedAt) {
   const rowHtml = ({ r }) => {
     const handed = isHandedOver(r), cancelled = hoXmasCancelled(r);
     const subs = hoOrderSubs(r);
-    const pay = r.paymentDone ? "済" : cancelled ? "未払い" : hoPrepayUnpaid(r) ? '<span class="hop-small">未払い</span><span class="hop-sub">12/20まで</span>' : '<span class="hop-box"></span>' + escapeHtml(hoAmountText(r));
-    const hand = cancelled ? '<span class="hop-small">' + (r.xmasPayCallDone ? "電話済み" : "要電話") + '</span>' : handed ? "済" : r.status === "引取りなし" ? "引取りなし" : '<span class="hop-box"></span>';
+    // どの行も「□（済なら✓）＋下に金額・状態」の同じ形（2026-12-09）
+    const box = (on) => '<span class="hop-box' + (on ? " is-on" : "") + '"></span>';
+    const note = (t, bold) => (t ? '<span class="hop-note' + (bold ? " hop-note--b" : "") + '">' + escapeHtml(t) + "</span>" : "");
+    const payNote = r.paymentDone ? "支払済み" : cancelled ? "未払い" : hoPrepayUnpaid(r) ? "12/20まで" : "";
+    const pay = box(r.paymentDone) + note(hoAmountText(r)) + note(payNote, cancelled);
+    const handNote = handed ? "お渡し済み" : r.status === "引取りなし" ? "引取りなし" : cancelled ? (r.xmasPayCallDone ? "電話済み" : "要電話") : "";
+    const hand = box(handed) + note(handNote, cancelled && !r.xmasPayCallDone);
     return "<tr>" +
       '<td class="hop-time">' + escapeHtml(resPickupTime(r) || "未定") + "</td>" +
       '<td class="hop-c">' + escapeHtml(r.reservationNo ? String(r.reservationNo).padStart(4, "0") : "—") + "</td>" +
       '<td><span class="hop-name">' + escapeHtml(r.name || "") + " 様</span>" + (r.furigana ? '<span class="hop-sub">' + escapeHtml(r.furigana) + "</span>" : "") + "</td>" +
-      "<td>" + escapeHtml(r.tel || "") + "</td>" +
+      '<td class="hop-tel">' + escapeHtml(r.tel || "") + "</td>" +
       "<td><b>" + escapeHtml(hoOrderTitle(r)) + "</b>" + subs.map((s) => '<span class="hop-sub">' + escapeHtml(s) + "</span>").join("") + "</td>" +
-      '<td class="hop-c hop-pay">' + pay + "</td>" +
-      (cancelled ? '<td class="hop-c" colspan="2">' + hand + "</td></tr>" : '<td class="hop-c">' + hand + "</td><td></td></tr>");
+      '<td class="hop-mark">' + pay + "</td>" +
+      '<td class="hop-mark">' + hand + "</td><td></td></tr>";
   };
   const body = live.map(rowHtml).join("") +
     (canc.length ? '<tr><td colspan="8" class="hop-sep">12月20日までにお支払いがなかったご予約（未払い・要電話）</td></tr>' + canc.map(rowHtml).join("") : "");
   return '<section class="hop-page"><div class="hop-head"><span class="hop-title">クリスマスケーキ 受け渡しリスト</span><span class="hop-date">' + escapeHtml(hoDayLabel(day)) + "</span>" +
     '<span class="hop-meta">全' + live.length + "件" + (canc.length ? "（ほかに未払い・要電話" + canc.length + "件）" : "") + "　印刷 " + escapeHtml(printedAt) + "</span></div>" +
     '<div class="hop-counts">ケーキ別：' + escapeHtml(hoCakeCounts(rows) || "なし") + "</div>" +
-    '<table class="hop-table"><colgroup><col style="width:8%"><col style="width:9%"><col style="width:16%"><col style="width:14%"><col style="width:26%"><col style="width:11%"><col style="width:7%"><col style="width:9%"></colgroup>' +
+    '<table class="hop-table"><colgroup><col style="width:8%"><col style="width:8%"><col style="width:16%"><col style="width:16%"><col style="width:20%"><col style="width:12%"><col style="width:11%"><col style="width:9%"></colgroup>' +
     "<thead><tr><th>時刻</th><th>予約番号</th><th>お名前</th><th>電話番号</th><th>ご注文</th><th>お支払い</th><th>お渡し</th><th>担当</th></tr></thead><tbody>" +
     (body || '<tr><td colspan="8" class="hop-c">この日のご予約はありません</td></tr>') + "</tbody></table>" +
     '<div class="hop-foot">受け渡したら「お渡し」の□に✓、お会計をいただいたら「お支払い」の□に✓。落ち着いてから、管理画面の「予約・応募」→「クリスマス受け渡し」で入力してください。' +
-    (day !== "未定" && window.CakePricing && CakePricing.christmasNeedsPrepay && CakePricing.christmasNeedsPrepay(day) ? "<br>この日は先払いの日です。12月20日までにお支払いがない方には、お店からお電話します（ご予約は消しません）。" + (waiting ? "「未払い（12/20まで）」の方は、12月21日以降に印刷し直すと「未払い・要電話」に分かれます。" : "") : "") + "</div></section>";
+    (day !== "未定" && window.CakePricing && CakePricing.christmasNeedsPrepay && CakePricing.christmasNeedsPrepay(day) ? "<br>この日は先払いの日です。12月20日までにお支払いがない方には、お店からお電話します（ご予約は消しません）。" + (waiting ? "「12/20まで」の方は、12月21日以降に印刷し直すと「未払い・要電話」に分かれます。" : "") : "") + "</div></section>";
 }
 function hoPrint(allDays) {
   const all = hoAllRows();
