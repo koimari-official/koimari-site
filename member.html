@@ -3148,10 +3148,12 @@ function updateReserveDateNotices() {
   if (!el) return;
   const category = (document.querySelector('input[name="reserveType"]:checked') || {}).value || "デコレーションケーキ";
   const v = document.getElementById("reserveDate") ? document.getElementById("reserveDate").value : "";
+  const box = (color, bg, border, text) => `<div style="margin-top:10px;background:${bg};border:1px solid ${border};border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.8;color:${color};">${text}</div>`;
+  // クリスマスケーキ以外のご予約不可期間（12/21〜25）：種類・ご利用シーンに関係なく、この案内だけを出す（2026-12-16オーナー指示）
+  if (v && category !== "クリスマスケーキ") { const xb = xmasOnlyBlockFor(v); if (xb) { el.innerHTML = box("#8a2a1a", "#fdeeea", "#e6a698", xmasOnlyBlockText(xb)); el.style.display = "block"; return; } }
   if (category !== "デコレーションケーキ" || !v) { el.style.display = "none"; el.innerHTML = ""; return; }
   const tiers = Array.from(document.querySelectorAll(".tier-size-select")).map(s => s.value);
   const occasion = (document.querySelector('input[name="reserveOccasion"]:checked') || {}).value || "";
-  const box = (color, bg, border, text) => `<div style="margin-top:10px;background:${bg};border:1px solid ${border};border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.8;color:${color};">${text}</div>`;
   let html = "";
   const lead = CakePricing.checkLead(tiers, v, new Date(), bottomCream());
   const days = lead.min === lead.soft ? String(lead.min) : lead.min + "〜" + lead.soft;
@@ -3160,7 +3162,6 @@ function updateReserveDateNotices() {
   const creamNow = anySpecialCream() || bottomCream();
   const sl = CakePricing.checkSpecialLead(creamNow, v, new Date());
   if (sl.level === "soft") html += box("#6b4a12", "#fff7ea", "#e0b872", `${creamNow}は特殊仕様のため、お受取日まで${sl.soft}日を切る場合はお受けできないことがあります。ご予約後、スタッフよりご連絡します。`);
-  if (occasion === "バースデー") { const bb = birthdayBlockFor(v); if (bb) html += box("#8a2a1a", "#fdeeea", "#e6a698", birthdayBlockText(bb)); }
   { const dk = dateKeyLocal(new Date(v)); if ((reserveHolidays.cakeFullDates || []).includes(dk)) html += box("#8a2a1a", "#fdeeea", "#e6a698", "その日はご注文が集中しており、ネット予約を承れません。別の日をお選びいただくか、お電話（070-9158-0641）でご相談ください。"); }
   if (occasion === "クリスマス" && CakePricing.christmasClosed(v, new Date())) html += box("#8a2a1a", "#fdeeea", "#e6a698", "クリスマスケーキのご予約は、Web・お電話は12月18日まで、店頭は12月20日までです（ご予約が満員になり次第、受付を終了します）。恐れ入りますが、お電話（070-9158-0641）でご相談ください。");
   el.style.display = html ? "block" : "none";
@@ -3250,9 +3251,13 @@ const JP_HOLIDAYS = new Set([
   "2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23",
 ]);
 function dateKeyLocal(d) { return `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,"0")}-${d.getDate().toString().padStart(2,"0")}`; }
-// バースデーケーキのご予約不可期間（管理画面「営業日設定」で設定。例：クリスマス期間の12/23〜12/25）。
-// yearly=trueは毎年くり返す（月日だけで比較）。お受取日がこの期間に入るバースデー予約は、ネットでは受け付けない。
-function birthdayBlockFor(dateStr) {
+// クリスマスケーキ以外のご予約不可期間（管理画面「営業日設定」で設定。2026年は12/21〜12/25・毎年くり返す）。
+// お受取日がこの期間に入るご予約は、クリスマスケーキ（種類「クリスマスケーキ」）だけ受け付ける。
+// バースデー・デコレーション・ロール・カット・砂糖菓子・焼き菓子/ギフト・まとめて受付は、ご利用シーンに関係なく
+// 受け付けない（お電話の入力画面も同じ）。2026-12-16オーナー指示「21日〜25日の受け渡しの予約は、クリスマスケーキのみ可能。
+// バースデーも受け付けない」。以前はご利用シーン＝バースデーだけを止めていたため、「特になし」のデコレーションケーキ（12/24）が通った。
+// データの置き場所は以前のまま koimariContent/holidays/birthdayBlocks（名前だけ古い）。yearly=trueは月日だけで比較。
+function xmasOnlyBlockFor(dateStr) {
   if (!dateStr) return null;
   const list = reserveHolidays.birthdayBlocks || [];
   for (const b of list) {
@@ -3262,9 +3267,10 @@ function birthdayBlockFor(dateStr) {
   }
   return null;
 }
-function birthdayBlockText(b) {
+function xmasOnlyBlockText(b) {
   const f = s => Number(s.slice(5, 7)) + "月" + Number(s.slice(8, 10)) + "日";
-  return f(b.from) + (b.from !== b.to ? "〜" + f(b.to) : "") + "は、バースデーケーキのご予約をお受けしておりません。別の日をお選びいただくか、お電話（070-9158-0641）でご相談ください。";
+  const range = b.from === b.to ? f(b.from) : f(b.from) + "〜" + (b.from.slice(5, 7) === b.to.slice(5, 7) ? Number(b.to.slice(8, 10)) + "日" : f(b.to));
+  return range + "のお受け取りは、クリスマスケーキのご予約のみ承っております。恐れ入りますが、別の日をお選びください。";
 }
 // 振替の定休日：定休日（月曜）が祝日で営業した場合、その後の最初の祝日でない日を休みにする（2026-10-08オーナー指示）
 function koimariSubstituteClosed(h, k) {
@@ -3669,7 +3675,7 @@ function validateReserve(data) {
       const today = new Date(); today.setHours(0,0,0,0);
       const pick = new Date(data.pickupDate);
       if (isClosedDate(pick)) { setReserveError("reserveDateError", "その日は定休日・臨時休業のためお引き取りいただけません"); ok = false; }
-      else if (!isBaked && data.occasion === "バースデー" && birthdayBlockFor(data.pickupDate)) { setReserveError("reserveDateError", birthdayBlockText(birthdayBlockFor(data.pickupDate))); ok = false; }
+      else if (!isShopXmas && xmasOnlyBlockFor(data.pickupDate)) { setReserveError("reserveDateError", xmasOnlyBlockText(xmasOnlyBlockFor(data.pickupDate))); ok = false; } // 12/21〜25はクリスマスケーキのみ（種類・ご利用シーンに関係なく。2026-12-16オーナー指示）
       else if (!isBaked && (reserveHolidays.cakeFullDates || []).includes(dateKeyLocal(pick))) { setReserveError("reserveDateError", "その日はご注文が集中しており、ネット予約を承れません。別の日をお選びいただくか、お電話（070-9158-0641）でご相談ください"); ok = false; }
       else if (isPhoneOnlyDate(pick)) { setReserveError("reserveDateError", PHONE_ONLY_TEXT + "。"); ok = false; }
       else if (!isBaked && data.onsiteAssembly && onsiteTooLate(data.pickupDate)) { setReserveError("reserveDateError", "出張での組み立ては、お受け取りの" + CakePricing.SPEC.onsiteLeadDays + "日前までのご予約が必要です。日付を変えるか、出張なしをお選びください。"); ok = false; }
