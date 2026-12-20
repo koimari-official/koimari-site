@@ -410,6 +410,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="section" id="reserveSection">
       <div class="section__title">ご予約</div>
       <a id="xmasLinkBar" class="xmas-link" href="christmas.html" style="display:none;">クリスマスケーキのご予約はこちら<span class="xmas-link__arrow" aria-hidden="true">›</span></a>
+      <div id="webStopNotice" style="display:none;margin:0 0 14px;background:#fdeeea;border:1px solid #e6a698;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.8;color:#8a2a1a;"></div>
       <!-- 写真付きの過去の作品ギャラリー（2026-10-26オーナー指示：一番下だと誰も見ないため、予約欄の一番上にボタンと一緒に） -->
       <div class="top-gallery">
         <div class="top-gallery__title">過去の作品ギャラリー</div>
@@ -3149,6 +3150,7 @@ function updateReserveDateNotices() {
   const category = (document.querySelector('input[name="reserveType"]:checked') || {}).value || "デコレーションケーキ";
   const v = document.getElementById("reserveDate") ? document.getElementById("reserveDate").value : "";
   const box = (color, bg, border, text) => `<div style="margin-top:10px;background:${bg};border:1px solid ${border};border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.8;color:${color};">${text}</div>`;
+  if (v && webStopped(v)) { el.innerHTML = box("#8a2a1a", "#fdeeea", "#e6a698", webStopText()); el.style.display = "block"; return; } // Web予約の一時停止（2026-12-21）
   // クリスマスケーキ以外のご予約不可期間（12/21〜25）：種類・ご利用シーンに関係なく、この案内だけを出す（2026-12-16オーナー指示）
   if (v && category !== "クリスマスケーキ") { const xb = xmasOnlyBlockFor(v); if (xb) { el.innerHTML = box("#8a2a1a", "#fdeeea", "#e6a698", xmasOnlyBlockText(xb)); el.style.display = "block"; return; } }
   if (category !== "デコレーションケーキ" || !v) { el.style.display = "none"; el.innerHTML = ""; return; }
@@ -3308,11 +3310,13 @@ function renderDateCal() {
   let html = '<div class="dcal__head"><button type="button" class="dcal__nav" data-dcal-nav="-1" aria-label="前の月">‹</button><b>' + y + "年" + (mo + 1) + '月</b><button type="button" class="dcal__nav" data-dcal-nav="1" aria-label="次の月">›</button></div>';
   html += '<div class="dcal__grid">' + DCAL_DOW.map((w, i) => '<span class="dcal__dow' + (i === 0 ? " is-sun" : i === 6 ? " is-sat" : "") + '">' + w + "</span>").join("");
   for (let i = 0; i < first.getDay(); i++) html += "<span></span>";
-  let phoneOnlyShown = false;
+  let phoneOnlyShown = false, webStopShown = false;
   for (let dd = 1; dd <= days; dd++) {
     const d = new Date(y, mo, dd), key = dateKeyLocal(d);
     const closed = isClosedDate(d);
-    const out = d < today || (minKey && key < minKey) || (maxKey && key > maxKey);
+    const stop = webStopped(key);
+    if (stop) webStopShown = true;
+    const out = d < today || (minKey && key < minKey) || (maxKey && key > maxKey) || stop;
     const phone = !closed && !out && isPhoneOnlyDate(d); // 2営業日前〜当日：選べるが、お電話でのご注文
     if (phone) phoneOnlyShown = true;
     const sel = input.value === key;
@@ -3323,6 +3327,7 @@ function renderDateCal() {
   }
   html += '</div><div class="dcal__legend"><span class="dcal__lg-closed">休</span> お休み（選べません）</div>';
   if (phoneOnlyShown) html += '<div class="dcal__legend"><span class="dcal__lg-phone">電話</span> 2営業日前〜当日は、お電話でのご注文です</div>';
+  if (webStopShown) html += '<div class="dcal__legend">' + webStopFromLabel() + "以降は、予約サービスのシステム改修のため、Webでは選べません（お電話・店頭で承ります）</div>";
   box.innerHTML = html;
 }
 function syncDateCalButton() {
@@ -3431,6 +3436,20 @@ function computeOrderDeadline(pickupDate) {
 // 2営業日前〜当日のお引き取りは、ネット予約では受けずにお電話でご相談いただく（2026-10-26オーナー決定）。
 // スタッフの電話受付モードはその場で対応可否を確かめられるので従来どおり選べる。クリスマスケーキは専用の受付期間と12/20締切で判断する
 const PHONE_ONLY_TEXT = "2営業日前〜当日のお引き取りは、お電話でご注文ください";
+// Webでのご予約の一時停止（2026-12-21オーナー指示：1月1日以降のお受け取りは、予約サービスのシステム改修のため一旦承らない）。
+// 止めるのはお客様のWeb予約だけ。スタッフの電話・店頭予約の登録（member.html?phone=1）は従来どおり入力できる。再開するときは "" にする
+const WEB_RESERVE_STOP_FROM = "2027-01-01";
+function webStopped(key) { return !PHONE_MODE && !!WEB_RESERVE_STOP_FROM && /^\d{4}-\d{2}-\d{2}/.test(String(key || "")) && String(key).slice(0, 10) >= WEB_RESERVE_STOP_FROM; }
+function webStopFromLabel() { return Number(WEB_RESERVE_STOP_FROM.slice(5, 7)) + "月" + Number(WEB_RESERVE_STOP_FROM.slice(8, 10)) + "日"; }
+function webStopText() { return "予約サービスのシステム改修のため、" + webStopFromLabel() + "以降のお受け取りのWebでのご予約は、一時的に停止しております。お電話（070-9158-0641）または店頭にて承ります。"; }
+function updateWebStopNotice() {
+  const el = document.getElementById("webStopNotice");
+  if (!el) return;
+  const on = !PHONE_MODE && !!WEB_RESERVE_STOP_FROM;
+  el.textContent = on ? webStopText() : "";
+  el.style.display = on ? "" : "none";
+}
+updateWebStopNotice();
 // 出張組み立て（3段）の料金・受付期限の表示。料金は管理画面「料金表」の値（CakePricing.SPEC に反映済み）を使う（2026-10-26）
 function onsiteFeeLabel() { return "¥" + CakePricing.SPEC.onsiteAssemblyFee.toLocaleString() + "〜（税込）"; }
 function renderOnsiteTexts() {
@@ -3674,7 +3693,8 @@ function validateReserve(data) {
     else {
       const today = new Date(); today.setHours(0,0,0,0);
       const pick = new Date(data.pickupDate);
-      if (isClosedDate(pick)) { setReserveError("reserveDateError", "その日は定休日・臨時休業のためお引き取りいただけません"); ok = false; }
+      if (webStopped(data.pickupDate)) { setReserveError("reserveDateError", webStopText()); ok = false; } // Web予約の一時停止（2026-12-21オーナー指示。電話・店頭は従来どおり）
+      else if (isClosedDate(pick)) { setReserveError("reserveDateError", "その日は定休日・臨時休業のためお引き取りいただけません"); ok = false; }
       else if (!isShopXmas && xmasOnlyBlockFor(data.pickupDate)) { setReserveError("reserveDateError", xmasOnlyBlockText(xmasOnlyBlockFor(data.pickupDate))); ok = false; } // 12/21〜25はクリスマスケーキのみ（種類・ご利用シーンに関係なく。2026-12-16オーナー指示）
       else if (!isBaked && (reserveHolidays.cakeFullDates || []).includes(dateKeyLocal(pick))) { setReserveError("reserveDateError", "その日はご注文が集中しており、ネット予約を承れません。別の日をお選びいただくか、お電話（070-9158-0641）でご相談ください"); ok = false; }
       else if (isPhoneOnlyDate(pick)) { setReserveError("reserveDateError", PHONE_ONLY_TEXT + "。"); ok = false; }
