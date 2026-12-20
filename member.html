@@ -3327,7 +3327,7 @@ function renderDateCal() {
   }
   html += '</div><div class="dcal__legend"><span class="dcal__lg-closed">休</span> お休み（選べません）</div>';
   if (phoneOnlyShown) html += '<div class="dcal__legend"><span class="dcal__lg-phone">電話</span> 2営業日前〜当日は、お電話でのご注文です</div>';
-  if (webStopShown) html += '<div class="dcal__legend">' + webStopFromLabel() + "以降は、予約サービスのシステム改修のため、Webでは選べません（お電話・店頭で承ります）</div>";
+  if (webStopShown) html += '<div class="dcal__legend">' + webStopFromLabel() + "以降は、予約サービスのシステム改修のため、ただいま選べません</div>";
   box.innerHTML = html;
 }
 function syncDateCalButton() {
@@ -3441,7 +3441,7 @@ const PHONE_ONLY_TEXT = "2営業日前〜当日のお引き取りは、お電話
 const WEB_RESERVE_STOP_FROM = "2027-01-01";
 function webStopped(key) { return !PHONE_MODE && !!WEB_RESERVE_STOP_FROM && /^\d{4}-\d{2}-\d{2}/.test(String(key || "")) && String(key).slice(0, 10) >= WEB_RESERVE_STOP_FROM; }
 function webStopFromLabel() { return Number(WEB_RESERVE_STOP_FROM.slice(5, 7)) + "月" + Number(WEB_RESERVE_STOP_FROM.slice(8, 10)) + "日"; }
-function webStopText() { return "予約サービスのシステム改修のため、" + webStopFromLabel() + "以降のお受け取りのWebでのご予約は、一時的に停止しております。年始の営業体制が整い次第、受付を再開いたします。お電話（070-9158-0641）または店頭にて承ります。"; }
+function webStopText() { return "予約サービスのシステム改修のため、" + webStopFromLabel() + "以降のお受け取りのご予約は、一時的に停止しております。年始の営業体制が整い次第、受付を再開いたします。"; } // 電話・店頭の案内は出さない（2026-12-21オーナー指示）
 function updateWebStopNotice() {
   const el = document.getElementById("webStopNotice");
   if (!el) return;
