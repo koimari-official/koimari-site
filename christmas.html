@@ -330,7 +330,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <li><a href="gallery.html" class="nav-link">ギャラリー</a></li>
     <li><a href="faq.html" class="nav-link">よくある質問</a></li>
     <li><a href="calendar.html" class="nav-link" target="_blank" rel="noopener">営業日カレンダー</a></li>
-    <li><a href="reservation.html" class="nav-link">ご予約</a></li>
+    
   </ul>
 </nav>
 <main class="xm">
@@ -413,7 +413,7 @@ let conf = null;
 const SIZE_GUIDE = { "4号": "直径12cm・3〜4人分", "5号": "直径15cm・5〜6人分", "6号": "直径18cm・7〜8人分", "7号": "直径21cm・9〜10人分" };
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 function sizesOf(c){return (Array.isArray(c&&c.sizes)?c.sizes:[]).filter(s=>s&&s.size);}
-function yen(n){return "¥" + Number(n).toLocaleString() + "<small>（税込）</small>";}
+function yen(n){return "";} // 2027-01-01 オーナー指示：価格は非表示
 function canReserve(){ return !!conf && X.statusOf(conf) === "open"; }
 function isVideo(u){ try { return /\.(mp4|webm|mov)$/i.test(decodeURIComponent(String(u || "").split("?")[0])); } catch (e) { return false; } }
 function items(){ return (conf && Array.isArray(conf.items) ? conf.items : []).map((c, i) => ({ c, i })).filter(x => x.c && x.c.visible !== false && x.c.img); }
@@ -459,7 +459,7 @@ function statusHtml(){
 }
 function minPriceHtml(c){
   const ps = sizesOf(c).map(z => Number(z.price)).filter(n => n > 0);
-  return ps.length ? "¥" + Math.min(...ps).toLocaleString() + (ps.length > 1 ? "〜" : "") + "<small>（税込）</small>" : "<small>お値段は近日公開</small>";
+  return ""; // 2027-01-01 オーナー指示：価格は非表示
 }
 function renderIndex(list){
   const nav = document.getElementById("xmIndex");
@@ -476,12 +476,7 @@ function putJsonLd(list){
     const ps = sizesOf(c).map(z => Number(z.price)).filter(n => n > 0);
     const prod = { "@type": "Product", name: c.name, image: c.img, brand: { "@type": "Brand", name: "こいまり" } };
     if (c.desc) prod.description = c.desc;
-    if (ps.length) {
-      prod.offers = ps.length > 1 ? { "@type": "AggregateOffer", priceCurrency: "JPY", lowPrice: Math.min(...ps), highPrice: Math.max(...ps), offerCount: ps.length } : { "@type": "Offer", priceCurrency: "JPY", price: ps[0] };
-      prod.offers.url = base + "#xm-c" + i;
-      prod.offers.seller = { "@id": "https://koimari-cake.com/" };
-      if (open) prod.offers.availability = "https://schema.org/PreOrder";
-    }
+    // 2027-01-01 オーナー指示：構造化データに価格（offers）を入れない
     return { "@type": "ListItem", position: k + 1, item: prod };
   });
   const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.id = "xmLd";

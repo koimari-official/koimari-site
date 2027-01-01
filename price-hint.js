@@ -59,6 +59,7 @@
   function yen(n) { return "¥" + Number(n).toLocaleString(); }
   // 表示用の価格テキスト（例：「¥3,630〜」）。出せない場合は空文字
   function priceText(item, productType, prices) {
+    return ""; // 2027-01-01 オーナー指示：価格は非表示
     // 管理画面の価格欄。「¥0」「0円」など0円の入力は未入力として扱う（新規追加時の初期値対策）
     if (item && item.price && /[1-9]/.test(String(item.price))) return String(item.price);
     if (productType !== "decorationCake" || !prices) return "";
@@ -84,6 +85,7 @@
   // 号数ごとのお値段（4号〜7号）。予約フォームと同じ計算で、ベース・飾り付け（標準の飾り付けは基本料金に含む）を反映。
   // 原価表にない号数は price: 0（＝特殊仕様。お電話で確認）。2段以上の商品・フルオーダーは空配列。
   function sizePriceRows(item, productType, prices) {
+    return []; // 2027-01-01 オーナー指示：サイズ別価格表も非表示
     var S = root.CakePricing && root.CakePricing.SPEC && root.CakePricing.SPEC.sizes;
     if (!S || productType !== "decorationCake" || !prices) return [];
     var spec = (item && item.spec) || {};
@@ -104,6 +106,7 @@
   // フルオーダーのケーキの「目安」（2026-10-03オーナー指示：ガトーショコラBOXはフルオーダーのまま、目安として5号5,000円を出す）。
   // 管理画面の「サイズ・ベースの種類」（無ければ説明文の【5号】・商品名）から、料金表の価格を出す。例：「5号 ¥5,000〜」。出せなければ空文字
   function guideText(item, prices) {
+    return ""; // 2027-01-01 オーナー指示：目安価格も非表示
     if (!item || !prices || !root.CakePricing || !root.CakePricing.estimate) return "";
     var spec = item.spec || {};
     var size = (spec.size ? String(spec.size).split("(")[0] : "") || sizeOf(item);

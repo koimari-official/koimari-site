@@ -328,7 +328,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <li><a href="gallery.html" class="nav-link">ギャラリー</a></li>
     <li><a href="faq.html" class="nav-link">よくある質問</a></li>
     <li><a href="calendar.html" class="nav-link" target="_blank" rel="noopener">営業日カレンダー</a></li>
-    <li><a href="reservation.html" class="nav-link">ご予約</a></li>
+    
   </ul>
 </nav>
 <nav class="pd-crumb" aria-label="現在地"><a href="index.html">トップ</a><span>›</span><a id="pdCrumbCat" href="gallery.html">ギャラリー</a><span>›</span><span id="pdCrumbName"></span></nav>
@@ -369,9 +369,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="cta-banner">
     <div class="cta-banner__inner">
       <span class="cta-banner__en">Make Your Order</span>
-      <h2 class="cta-banner__title">気になったら、お気軽にご相談・ご予約ください。</h2>
+      <h2 class="cta-banner__title">気になったら、お気軽にご相談ください。</h2>
       <div class="cta-banner__btns">
-        <a href="https://lin.ee/tgXqHoK" target="_blank" rel="noopener" class="cta-banner__btn cta-banner__btn--primary cta-2line">ご予約・ご相談はこちら<small>LINE友だち登録をする</small></a>
+        
         <a href="faq.html" class="cta-banner__btn cta-banner__btn--ghost">よくあるご質問</a>
       </div>
     </div>
@@ -500,7 +500,7 @@ function renderProductPage(){
     const gate = document.createElement('div');
     gate.className = 'gallery-gate';
     gate.style.marginTop = '16px';
-    gate.innerHTML = '<p class="gallery-gate__text">こちらの商品ギャラリー（追加写真）は、LINE公式アカウントの友だち追加（会員登録）をされた方にご覧いただけます。</p><div class="gallery-gate__actions"><a href="https://lin.ee/tgXqHoK" target="_blank" rel="noopener" class="gallery-gate__btn gallery-gate__btn--line">LINE公式アカウントを友だち追加する</a><button type="button" class="gallery-gate__btn gallery-gate__btn--enter">友だち追加済みの方はこちら（ギャラリーを見る）</button></div>';
+    gate.innerHTML = '<p class="gallery-gate__text">こちらの商品ギャラリー（追加写真）は、LINE公式アカウントの友だち追加（会員登録）をされた方にご覧いただけます。</p><div class="gallery-gate__actions"><button type="button" class="gallery-gate__btn gallery-gate__btn--enter">友だち追加済みの方はこちら（ギャラリーを見る）</button></div>';
     document.getElementById('productPhotos').appendChild(gate);
     gate.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(GATE_KEY, '1'); } catch(e){} renderMedia(photos, plainName, false); });
   }
@@ -546,7 +546,7 @@ function priceHintFor(it, type) {
     const t = window.KoimariPriceHint.priceText(it, type, pr);
     if (t || type !== 'cutcake') return t;
     const nm = String(it.name || '').replace(/<[^>]*>/g, '');
-    return fetch('https://koimari-tasting-default-rtdb.asia-southeast1.firebasedatabase.app/koimariContent/costPublicPrices.json').then(r => r.json()).then(v => { const p = ((v && v.list) || []).find(x => x && (x.name === it.costName || x.name === nm)); return p && Number(p.salePrice) > 0 ? '¥' + Number(p.salePrice).toLocaleString() : ''; });
+    return fetch('https://koimari-tasting-default-rtdb.asia-southeast1.firebasedatabase.app/koimariContent/costPublicPrices.json').then(r => r.json()).then(v => { const p = ((v && v.list) || []).find(x => x && (x.name === it.costName || x.name === nm)); return ''; // 2027-01-01 オーナー指示：価格は非表示 });
   }).catch(() => '');
 }
 // 写真の端の白い（ほぼ白一色の）余白を測って、その分を枠の外に出す。読み取れない写真（別ドメインで許可が無い等）は何もしない
@@ -642,7 +642,7 @@ function renderInfo(item, plainName, config) {
 function omakaseHtml() {
   const S = (window.CakePricing && window.CakePricing.SPEC.omakaseDeco) || { "松": 3000, "竹": 2000, "梅": 1000 };
   return '<div class="pd-omakase"><div class="pd-omakase__title">おまかせデコレーション（追加オプション）</div>' +
-    '<div class="pd-omakase__list">' + ["松", "竹", "梅"].map(k => '<span><b>' + k + '</b>　+¥' + Number(S[k]).toLocaleString() + '</span>').join('') + '</div>' +
+    '<div class="pd-omakase__list">' + ["松", "竹", "梅"].map(k => '<span><b>' + k + '</b></span>').join('') + '</div>' +
     '<p class="pd-omakase__note">パティシエがケーキに合わせて、オーナメントや砂糖菓子、チョコなどでデコレーションします。デコレーションの内容は、お客様のご希望に合わせて変わります。ご予約時にお選びいただくと、予約後のスタッフからの予約内容確認のお電話で、ご希望の雰囲気もお伺いできます。</p></div>';
 }
 // ベースの種類で号数が1つに決まっているケーキ（例：グランマニエBOX＝ムース4号のみ）はその号数を返す
@@ -709,7 +709,7 @@ function renderSizeTable(item, photoSize) {
     if (rows.length === 1 && !custom) renderBiggerSuggest(box, rows[0]);
   });
 }
-var currentGuide = ''; // フルオーダーの目安（例：5号 ¥5,000〜）。予約フォームへ引き継ぐ
+var currentGuide = ''; // フルオーダーの目安。予約フォームへ引き継ぐ（価格は非表示：2027-01-01）
 // 焼き菓子・ギフトの販売方法（2026-10-24オーナー指示・同日「複数選べるように」。管理画面の「販売方法」）：
 // store＝店頭販売／reserve＝ご予約可（店頭でお受け取り）／ship＝全国配送 の組み合わせ（item.saleModes）。
 // 何も選んでいない・未設定は「店頭販売のみ」（単品の焼き菓子は予約できない決まり。設定し忘れても予約できる状態にしない）。以前の1つだけの形（saleMode）も読む

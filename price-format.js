@@ -1,31 +1,13 @@
-// 価格の表示ルール（2026-10-19オーナー指示）。サイトのすべての価格表示はこれを通す。
-// ・数字があるとき：必ず「¥1,200（税込）」の形（3桁区切り、「〜」付きはそのまま「¥3,630〜（税込）」）
-// ・価格が入っていない商品：「店頭表示中」
+// 価格の表示ルール。
+// 2027-01-01 オーナー指示：HPでは全ての商品の価格を非表示にする。
+// そのため、この共通部品は価格の数字・¥表記・価格帯を一切出さず、常に空文字を返す。
+// 商品名・写真・説明文の表示には影響しない。価格表示を再開するときは、このファイルの
+// text / html / has を元の整形処理に戻すこと（旧ルール：2026-10-19「¥1,200（税込）」形式、
+// 価格が無い商品は「店頭表示中」）。
 (function () {
-  var NONE = "店頭表示中";
-  function parse(raw) {
-    var s = String(raw == null ? "" : raw).replace(/[（(]\s*税込\s*[）)]|税込み?|税抜.*$/g, "").trim();
-    var m = s.match(/(\d[\d,，]*)/);
-    if (!m || !/[1-9]/.test(m[1])) return null;
-    var n = Number(m[1].replace(/[,，]/g, ""));
-    if (!n) return null;
-    var prefix = s.slice(0, m.index).replace(/[¥￥\s]+$/, "").trim(); // 「目安」など
-    var rest = s.slice(m.index + m[1].length).replace(/^\s*円/, "");
-    var from = /^\s*[〜～~]/.test(rest);
-    return { n: n, prefix: prefix, from: from };
-  }
-  // 表示用の文字列。価格が無ければ「店頭表示中」
-  function text(raw) {
-    var p = parse(raw);
-    if (!p) return NONE;
-    return (p.prefix ? p.prefix + " " : "") + "¥" + p.n.toLocaleString("ja-JP") + (p.from ? "〜" : "") + "（税込）";
-  }
-  // HTML用（「（税込）」を少し小さく）。価格が無ければ「店頭表示中」
-  function html(raw) {
-    var t = text(raw);
-    if (t === NONE) return '<span class="price-none">' + NONE + "</span>";
-    return t.replace("（税込）", "<small>（税込）</small>");
-  }
-  function has(raw) { return !!parse(raw); }
+  var NONE = "";
+  function text(raw) { return ""; }
+  function html(raw) { return ""; }
+  function has(raw) { return false; }
   window.KoimariPrice = { text: text, html: html, has: has, NONE: NONE };
 })();
