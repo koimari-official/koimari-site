@@ -829,17 +829,7 @@ img[src=""],img:not([src]){visibility:hidden}@media(min-width:901px){.nav-close{
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MB2XHF6J"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<!-- ===== ヒーローをDOM上で先頭に配置し、初期表示では画面いっぱいに写真だけが見える
-     ようにする。ヘッダーはこの直後に通常フローで配置しているため、初期表示では
-     画面外にあり、スクロールして上端に達するとposition:stickyで固定される
-     （2026-09-07オーナー指示）。 -->
-<div class="hero" id="hero">
-  <!-- 大見出し（h1）はロゴ画像の代替テキストで持つ（2026-11-30 検索対策。見た目は変えない） -->
-  <h1 class="hero__brand-mark" style="font-size:inherit;font-weight:inherit">
-    <img src="koimari-hero-mark.png" alt="こいまり" class="hero__brand-mark-lockup">
-  </h1>
-  <div class="hero__dots" id="heroDots"></div>
-</div>
+
 
 
 <header class="site-header" id="siteHeader">
@@ -1190,48 +1180,7 @@ function escape(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":
 
 const IMAGES = loadImages();
 window.IMAGES = IMAGES; // Firebase同期スクリプト(type=module)から更新できるよう公開
-const heroEl = document.getElementById("hero"), dotsEl = document.getElementById("heroDots");
-let currentSlide=0;
-let heroInterval=null;
-function goToSlide(idx){const s=document.querySelectorAll(".hero__slide"),d=document.querySelectorAll(".hero__dot");if(!s.length)return;if(s[currentSlide])s[currentSlide].classList.remove("active");if(d[currentSlide])d[currentSlide].classList.remove("active");currentSlide=idx;if(s[currentSlide])s[currentSlide].classList.add("active");if(d[currentSlide])d[currentSlide].classList.add("active")}
-function renderHeroSlides(){
-  if(window.PhotoAdjust&&IMAGES)window.PhotoAdjust.register(IMAGES.hero); // 管理画面で調整した色味（写真ごと）
-  heroEl.querySelectorAll(".hero__slide").forEach(el=>el.remove());
-  dotsEl.innerHTML="";
-  currentSlide=0;
-  // 2026-09-11判明：非表示(visible:false)のスライドを除外した「表示件数」ではなく、
-  // 除外前のIMAGES.hero.length（=DOM上に実在しないスライド数を含む）でローテーション間隔を
-  // 判定していたため、1枚だけ表示中でも自動切り替えタイマーが動き続け、存在しないスライド
-  // 番号へ切り替わろうとしてヒーローが一定間隔で真っ白になる不具合があった。
-  const visibleCount = IMAGES.hero.filter(s=>s.visible!==false).length;
-  IMAGES.hero.filter(s=>s.visible!==false).forEach((slide,i)=>{
-    const div=document.createElement("div");div.className="hero__slide"+(i===0?" active":"");
-    const heroAlt=escape((slide.titleJp||"こいまり").replace(/<\s*br\s*\/?\s*>/gi," "));
-    const captionHtml=slide.titleJp?`<div class="hero__caption">${slide.titleJp}</div>`:"";
-    // 2026-09-11判明：写真ごとのクロップ位置調整を「何番目のスライドか」というDOM位置基準の
-    // CSS(:nth-of-type)で行っていたため、管理画面での並び替え・非表示切り替えで該当スライドの
-    // 順番が変わるたびに、意図した写真ではなく別の写真（または存在しない位置）に適用されて
-    // しまう不具合があった。写真データ自体が持つfocusPosition値に基づかせることで、
-    // 並び替えても正しい写真に追従するようにする。
-    const focusStyle=slide.focusPosition?` style="object-position:${escape(slide.focusPosition)}"`:"";
-    // 2026-09-23オーナー指示：スマホ縦画面とPC/横画面で最も伝わる構図が異なるため、
-    // スライドごとにスマホ縦画面専用の写真（srcMobile）が設定されていれば<picture>で
-    // 出し分ける。未設定の場合は従来通り単一の<img>のみ（後方互換、余計なDOM変更をしない）。
-    // 2026-10-27オーナー指示：iPadの縦向きで横長の写真の左右が切れていたため、幅に関係なく「縦向きなら縦用」にする
-    // （スマホ・タブレットの縦向き＝縦用 srcMobile／PC・スマホやタブレットの横向き＝横用 src）。
-    const imgTag=`<img src="${escape(slide.src)}" alt="${heroAlt}"${focusStyle}>`;
-    const mediaTag=slide.srcMobile
-      ? `<picture><source media="(orientation:portrait)" srcset="${escape(slide.srcMobile)}">${imgTag}</picture>`
-      : imgTag;
-    div.innerHTML=`${mediaTag}${captionHtml}`;
-    heroEl.insertBefore(div,dotsEl);
-    const dot=document.createElement("button");dot.className="hero__dot"+(i===0?" active":"");dot.addEventListener("click",()=>goToSlide(i));dotsEl.appendChild(dot);
-  });
-  if(heroInterval)clearInterval(heroInterval);
-  if(visibleCount>1)heroInterval=setInterval(()=>goToSlide((currentSlide+1)%visibleCount),5500);
-}
-window.renderHeroSlides=renderHeroSlides;
-renderHeroSlides();
+
 function renderGreetingImage(){if(IMAGES.greeting)document.getElementById("img-greeting").src=IMAGES.greeting;}
 
 window.renderGreetingImage=renderGreetingImage;
@@ -1726,7 +1675,7 @@ function subscribeSiteImagesKey(key, apply){
     } catch(e) {}
   });
 }
-subscribeSiteImagesKey("hero", (IMAGES, val) => { IMAGES.hero = val; if (typeof window.renderHeroSlides === "function") window.renderHeroSlides(); });
+
 subscribeSiteImagesKey("philosophy", (IMAGES, val) => { IMAGES.philosophy = val; if (typeof window.renderPhilosophyImages === "function") window.renderPhilosophyImages(); });
 subscribeSiteImagesKey("greeting", (IMAGES, val) => { IMAGES.greeting = val; if (typeof window.renderGreetingImage === "function") window.renderGreetingImage(); });
 subscribeSiteImagesKey("categories", (IMAGES, val) => { IMAGES.categories = val; if (typeof window.renderDynamic === "function") window.renderDynamic(); });
