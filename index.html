@@ -929,12 +929,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="greeting__inner">
       <div class="greeting__img"><img id="img-greeting" src="" alt="こいまり 店主" loading="lazy"></div>
       <div class="greeting__text">
-        <p data-i18n="greeting.body1"><strong>私たちが何より大切にしているのは、素材の味を最大限に引き出すこと。</strong>素材の甘みや香り、コクを打ち消さないよう、スポンジと生クリームは甘さ控えめの独自の配合で、しっとり濃厚に仕上げています。</p>
-        <p data-i18n="greeting.body3">食材は毎日パティシエが新鮮な果物や素材を厳選。ゴロゴロ果実の<strong>フルーツリッチ</strong>が自慢です。果物や季節の食材、チョコレートの素材のうまみ・コク・香り、ジューシーさを存分に味わっていただける商品構成を、日々研究しております。</p>
-        <p data-i18n="greeting.body4">ここまでお読みいただき、ありがとうございます。店頭でお会いできる日を、心より楽しみにしております。</p>
+        <p data-i18n="greeting.body1">食材は毎日パティシエが新鮮な果物や素材を厳選。果物や季節の食材を味わっていただけるお菓子を焼き上げます。</p>
         <div class="greeting__sign">
-          <span class="greeting__sign-name">こいまり</span>
-          <img src="koimari-kakuin.png" alt="こいまり 角印" class="greeting__kakuin">
+          <span class="greeting__sign-name">こいまり　城東店</span>
         </div>
       </div>
     </div>
@@ -949,28 +946,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 
 
-<!-- 砂糖菓子・ゼリー菓子の小売コーナー（2026-10-17オーナー指示：砂糖菓子だけのご購入も大きく打ち出す） -->
-<section class="sugar" id="sugar" style="display:none;">
-  <div class="section__inner">
-    <div class="section__head"><span class="section__en">Sugar &amp; Jelly Decorations</span><h2 class="section__title">砂糖菓子・ゼリー菓子</h2></div>
-    <p class="sugar__lead"><b>飾る楽しみを、ひとつから。</b><br>砂糖菓子・ゼリー菓子は、ひとつからお買い求めいただけます。おうちのケーキに、贈り物に添えて。</p>
-    <div class="sugar__grid" id="sugarGrid"></div>
-    <div class="sugar__cta"><a href="gallery.html?cat=addon" class="sugar__btn">砂糖菓子・ゼリー菓子をすべて見る →</a></div>
-  </div>
-</section>
-<script>
-(function () {
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  fetch("https://koimari-tasting-default-rtdb.asia-southeast1.firebasedatabase.app/siteImages/cakeAddOns.json").then((r) => r.json()).then((v) => {
-    const arr = (Array.isArray(v) ? v : Object.values(v || {})).map((it, idx) => ({ it, idx })).filter(({ it }) => it && it.name && it.img && it.visible !== false && it.name !== "新しい商品" && !it.notForSale);
-    if (!arr.length) return;
-    const pick = arr.filter(({ it }) => it.featured).concat(arr.filter(({ it }) => !it.featured)).slice(0, 8);
-    document.getElementById("sugarGrid").innerHTML = pick.map(({ it, idx }) => '<a class="sugar__item" href="product.html?type=addOn&idx=' + idx + '&n=' + encodeURIComponent(String(it.name).replace(/<[^>]*>/g, "")) + '"><img src="' + esc(it.img) + '" alt="" loading="lazy"><span class="sugar__name">' + esc(String(it.name).replace(/<[^>]*>/g, "")) + "</span>" + '<span class="sugar__price">' + window.KoimariPrice.html(it.price) + "</span>" + "</a>").join("");
-    if (window.PhotoAdjust) window.PhotoAdjust.register(arr.map((x) => x.it));
-    document.getElementById("sugar").style.display = "";
-  }).catch(() => {});
-})();
-</script>
+
 
 <!-- ケーキ集（2026-09-29並び替え）。実際にお作りしたケーキを先に見ていただき、その直後に予約導線を置く。
      写真帯(#quickReserveStrip)はギャラリー「すべて」の1〜5番目を自動で表示する。 -->
@@ -1334,7 +1310,7 @@ function renderRecommended(){
   const en=I18nCtrl.isEn();
   const pools=[{items:menuDecorationCakes,productType:"decorationCake"},{items:menuCutcakes,productType:"cutcake"},{items:menuRollcakes,productType:"rollcake"},{items:menuBaked,productType:"baked"},{items:menuGift,productType:"gift"}];
   const picks=[];
-  pools.forEach(({items,productType})=>{items.forEach((item,idx)=>{if(item&&item.featured&&item.visible!==false&&item.img)picks.push({item,productType,idx})})});
+  pools.forEach(({items,productType})=>{items.forEach((item,idx)=>{if(item&&item.featured&&item.visible!==false&&item.img&&!(item.name&&item.name.indexOf("サンリオ")!==-1))picks.push({item,productType,idx})})});
   picks.forEach(({item,productType,idx})=>{const a=document.createElement("a");a.href="product.html?type="+productType+"&idx="+idx;a.className="rec-card";const rawName=en?(item.nameEn||item.name):item.name;const safeName=escape(String(rawName||"")).replace(/&lt;\s*br\s*\/?\s*&gt;/gi,"<br>");const plainName=String(rawName||"").replace(/<\s*br\s*\/?\s*>/gi," ").trim();a.innerHTML=`<div class="rec-card__img"><img src="${item.img}" alt="${escape(plainName)}" loading="lazy"></div><div class="rec-card__name">${safeName}</div><div class="rec-card__price">${window.KoimariPrice.html(item.price)}</div>`;recGrid.appendChild(a)});
 }
 function applyFetchedFeaturedMenu(data){
